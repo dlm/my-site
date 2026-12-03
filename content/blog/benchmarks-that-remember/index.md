@@ -63,6 +63,46 @@ of the blqsort series (the list is at the top of
   (Intel 1.73x at 500 -> 1.99x at 3,000; M1 3.22x -> 3.42x). The threshold
   is well placed and explains nothing.
 
+## It cuts both ways
+
+- Second case, from the `slices.Sort` NaN work (go-nan-float-sort): on
+  floats, `slices.Sort` checks for NaN in every comparison; the change
+  ("fused") hands NaN-free partitions to a plain-`<` copy. It removes
+  instructions, not mispredictions, which is the opposite of blqsort.
+- Same experiment as above (`BenchmarkDistinct`[^nanfloat]: rotate through
+  k=1 or k=64 random float64 inputs, one per sort). Speedup of fused over
+  `slices.Sort`:
+
+| elements | Intel, same | Intel, fresh | M1 Pro, same | M1 Pro, fresh |
+|---|---|---|---|---|
+| 16 | 1.02x | **1.09x** | 1.03x | **1.08x** |
+| 1,000 | 1.32x | **1.12x** | 1.28-1.61x* | **1.07x** |
+| 100,000 | 1.13x | **1.16x** | 1.08x | **1.08x** |
+
+  \* bimodal, see below.
+- At 1K, repetition makes `slices.Sort` on floats 4.3x (Intel) / 3.5x (M1)
+  faster, about the same as for int64 above.
+- At 1K, memorization *inflates* this gain, where it *hid* blqsort's. With
+  a memorized input there are hardly any mispredictions left, so time is
+  mostly instruction count, and fused removes instructions; with fresh
+  inputs most of the ~40 µs is misprediction recovery, which fused doesn't
+  touch. A memorized benchmark measures instruction count; a fresh one
+  measures mispredictions. So repetition flatters changes that cut
+  instructions and hides changes that cut mispredictions.
+- At 16 it goes the other way (memorization hides fused's gain: 1.02x vs
+  1.09x on Intel). Not explained yet.
+- At 100K, k doesn't matter: nothing is memorized, matching the 3K-10K
+  fade above.
+- How it showed up: not as a suspicious speedup, but as noise. On M1 only,
+  `slices.Sort` at random n=1K was bimodal in every run: a steady 12.0 µs
+  floor, with about half the samples at 13-28 µs and clustered in time.
+  The same benchmark run alone, and with different background load, did
+  the same; fused, right next to it, stayed within 1%. With fresh inputs
+  the noise disappears (42.6-43.0 µs). Reading: Intel holds a memorized
+  input steadily; the M1 keeps losing it and relearning. Whether the
+  hardware or the macOS scheduler loses it is open (no `taskset` on macOS
+  to pin and check).
+
 ## Other benchmarking lessons
 
 - A hybrid CPU (performance + efficiency cores) gave up to 30% run-to-run
@@ -78,7 +118,15 @@ of the blqsort series (the list is at the top of
 - Benchmarks encode assumptions: Go's sort benchmarks would have shown no
   gain, because their inputs are structured and, at 1K, repeated (so the
   branch predictor memorizes them).
+- Repetition doesn't bias in one direction: it hid blqsort's gain and
+  inflated the NaN change's. A memorized benchmark measures instruction
+  count; a fresh one measures mispredictions.
+- On M1, bimodal samples at small n are a sign the benchmark is measuring a
+  memorized input.
 
 [^oneoff]: This number comes from a one-off experiment I ran while working on
     the port, not from the benchmark suite in blqsort-experiments, so it
     isn't in the data published with the first post.
+[^nanfloat]: From `BenchmarkDistinct` in go-nan-float-sort (Go 1.26.10, AC
+    power, median of 10). Not committed there yet, and its results are in
+    the gitignored `results/`; publish both before this goes out.

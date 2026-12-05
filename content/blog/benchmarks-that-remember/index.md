@@ -186,4 +186,5 @@ of the blqsort series (the list is at the top of
     the gitignored `results/`; publish both before this goes out.
 [^curve]: `experiments/predictor-curve` in go-nan-float-sort (Go 1.26.10,
     zbornak, `taskset -c 2`, `perf_event_open` user-space counters; six
-    runs in `output-zbornak.txt`). Not committed there yet.
+    runs in `output-zbornak.txt`). Copy it into blqsort-experiments with
+    the rest of the series' code before this goes out.

@@ -90,7 +90,14 @@ of the blqsort series (the list is at the top of
   measures mispredictions. So repetition flatters changes that cut
   instructions and hides changes that cut mispredictions.
 - At 16 it goes the other way (memorization hides fused's gain: 1.02x vs
-  1.09x on Intel). Not explained yet.
+  1.09x on Intel). Now explained: at 16, k=64 isn't fresh. 64 inputs of 16
+  elements are only ~29K branches per cycle, and the predictor learns all
+  of them (see "Watching it learn"). So both columns at 16 are memorized;
+  the truly fresh number needs ~1K+ inputs (misses per sort: ~0 at k=64,
+  18 at k=1,024, 22.5 at 16,384, 22.7 at 65,536). With truly fresh inputs
+  a 16-element sort takes ~4x longer (std 57 -> 229 ns, fused 51 -> 232
+  ns, single runs, not benchstat) and fused's gain at 16 roughly vanishes:
+  ~22 mispredictions swamp the ~6 ns it saves.
 - At 100K, k doesn't matter: nothing is memorized, matching the 3K-10K
   fade above.
 - How it showed up: not as a suspicious speedup, but as noise. On M1 only,
@@ -102,6 +109,53 @@ of the blqsort series (the list is at the top of
   input steadily; the M1 keeps losing it and relearning. Whether the
   hardware or the macOS scheduler loses it is open (no `taskset` on macOS
   to pin and check).
+
+## Watching it learn
+
+- Averages show memorization; a learning curve proves it. The direct
+  evidence first: `perf stat` on `BenchmarkDistinct` at n=1K (zbornak,
+  pinned to a P-core, per sort): same ~70K branches either way, but 4.5
+  misses with one repeated input against 4,500 with 64 rotating ones, and
+  9.0 vs 38.4 µs. ~29 µs over ~4,500 extra misses is ~20 cycles each, about
+  a misprediction's cost: the misses account for the whole difference.
+- Then the curve: a program reads the hardware counters around every
+  single sort[^curve], with three predictions written down first:
+  1. Same input, sorted 2,000 times: misses fall from ~4,500 toward 0.
+  2. Control, a new input every sort: flat at ~4,500.
+  3. Reset, a new input B after (1) bottoms out: jumps back to ~4,500,
+     then falls again. This is the one that rules out warm caches or
+     "warmed-up code": only input-specific learning predicts the jump.
+- All three held, in all six runs (`slices.Sort`, n=1K float64s, misses
+  per sort):
+
+| sort # | same input A | control | then input B |
+|---|---|---|---|
+| 1 | 4,870-5,030 | 4,790-4,920 | 4,650-4,770 |
+| 10 | 3-880 | 4,570-4,710 | 1,230-2,920 |
+| 100 | 1-430 | ~4,600 | 730-2,360 |
+| 1,000 | 0-16 | 4,460-4,550 | 380-720 |
+| 1,990 | 0-8 | 4,460-4,540 | 250-510 |
+
+- Every run falls, but how fast varies a lot run to run (sort 10 anywhere
+  from 3 to 880 misses).
+- The n=16 case, rotating 64 inputs as `BenchmarkFloat64` does: average
+  misses per sort by pass through the 64 go 24.5 -> ~12 -> ~7 -> ... ->
+  3.1-3.8 by pass 10 and ~3.2 by pass 200, the same in every run. That's
+  why k=64 isn't fresh at 16.
+
+### Open questions (notes, not for the Go issue)
+
+- Input B is always learned much more slowly than A (still 250-510 misses
+  after 2,000 sorts, where A is at 0-8). Guess: the predictor's tables
+  still hold A's patterns and B has to displace them first. Untested; a
+  test would be A, then B, then A again, or B on a predictor cleared by
+  running unrelated branchy code first.
+- n=16 settles at ~3 misses per sort here, but ~0 (0.003) under `perf
+  stat` on the benchmark. The difference: this program makes two system
+  calls around every sort to read the counters. Guess: kernel entry
+  clears some branch history (a Spectre mitigation on recent Intel), so
+  each sort's first few branches mispredict. At n=1K, A still reaches 0
+  in some runs, so it isn't a hard floor there. Untested.
 
 ## Other benchmarking lessons
 
@@ -130,3 +184,6 @@ of the blqsort series (the list is at the top of
 [^nanfloat]: From `BenchmarkDistinct` in go-nan-float-sort (Go 1.26.10, AC
     power, median of 10). Not committed there yet, and its results are in
     the gitignored `results/`; publish both before this goes out.
+[^curve]: `experiments/predictor-curve` in go-nan-float-sort (Go 1.26.10,
+    zbornak, `taskset -c 2`, `perf_event_open` user-space counters; six
+    runs in `output-zbornak.txt`). Not committed there yet.

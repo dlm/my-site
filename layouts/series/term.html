@@ -1,0 +1,12 @@
+{{ define "main" }}
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  <ol class="blog-list">
+    {{ range .Pages.ByDate }}
+      <li class="blog-item">
+        <a href="{{ .Permalink }}" class="post-title">{{ .Title }}</a>
+        <time class="post-date">{{ .Date.Format "January 2, 2006" }}</time>
+      </li>
+    {{ end }}
+  </ol>
+{{ end }}

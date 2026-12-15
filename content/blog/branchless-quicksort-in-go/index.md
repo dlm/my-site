@@ -2,17 +2,19 @@
 title: "Branchless Quicksort in Go"
 date: 2026-11-27
 draft: false
+series: ["branchless-quicksort-in-go"]
 ---
 
-Welcome to my series of posts on branchless quicksort in Go. In the middle of
-November 2026, I came across Christof Kaser's [blqsort](https://tiki.li/blog/blqsort), a
-sorting algorithm written in C. He reports that it beats C++'s `std::sort` by
-avoiding branch mispredictions and using sorting networks. I was kind of
-wondering, does that carry over to Go, or do Go's differences (bounds checks,
-no templates, register ABI) kill it? The short version is that it works pretty
-well even without `unsafe`. Indeed, for large random inputs it is 2.4-3.7x
-faster than Go's `slices.Sort` and the lead is biggest on an Apple M1 Pro, the
-one place where Kaser's own C version gives up on branchless code.
+Welcome to my [series of posts](/series/branchless-quicksort-in-go/) on
+branchless quicksort in Go. In the middle of November 2026, I came across
+Christof Kaser's [blqsort](https://tiki.li/blog/blqsort), a sorting algorithm
+written in C. He reports that it beats C++'s `std::sort` by avoiding branch
+mispredictions and using sorting networks. I was kind of wondering, does that
+carry over to Go, or do Go's differences (bounds checks, no templates, register
+ABI) kill it? The short version is that it works pretty well even without
+`unsafe`. Indeed, for large random inputs it is 2.4-3.7x faster than Go's
+`slices.Sort` and the lead is biggest on an Apple M1 Pro, the one place where
+Kaser's own C version gives up on branchless code.
 
 ## Kaser's Idea
 
@@ -217,8 +219,9 @@ were inherited from the C original. That's a story for an upcoming post.
 
 ## Wrapping Up
 
-So, perhaps unsurprisingly, Kaser's idea carries over to Go.
-In the rest of the series, I dig into the parts that did surprise me:
+So, perhaps unsurprisingly, Kaser's idea carries over to Go. In the rest of the
+[series](/series/branchless-quicksort-in-go/), I dig into the parts that did
+surprise me:
 
 1. why your comparator has branches, and what that did to the API,
 2. where branchless loses,

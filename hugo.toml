@@ -46,3 +46,7 @@ title = 'David L Millman'
     name = "Colophon"
     pageRef = "/colophon/"
     weight = 30
+
+# Posts in a series set series: ["<slug>"]; /series/<slug>/ lists them
+[taxonomies]
+    series = "series"

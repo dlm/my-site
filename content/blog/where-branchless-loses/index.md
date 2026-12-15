@@ -2,11 +2,12 @@
 title: "Where Branchless Loses"
 date: 2026-11-25
 draft: true
+series: ["branchless-quicksort-in-go"]
 ---
 
 **Draft outline: facts, numbers and story beats to turn into prose.** Post 3
-of the blqsort series (the list is at the top of
-`branchless-quicksort-in-go`). Numbers are medians from the runs in
+of the blqsort series (the list is at
+`/series/branchless-quicksort-in-go/`). Numbers are medians from the runs in
 `../branchless-quicksort-in-go/data/`; `[^oneoff]` marks separate, earlier
 runs not in `run-benchmarks.sh` (same footnote as post 1).
 

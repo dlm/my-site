@@ -2,11 +2,12 @@
 title: "Porting Go's Sort Tests Found Bugs in the C Original"
 date: 2026-11-25
 draft: true
+series: ["branchless-quicksort-in-go"]
 ---
 
 **Draft outline: facts, numbers and story beats to turn into prose.** Post 5
-of the blqsort series (the list is at the top of
-`branchless-quicksort-in-go`).
+of the blqsort series (the list is at
+`/series/branchless-quicksort-in-go/`).
 
 ## What I Ported
 

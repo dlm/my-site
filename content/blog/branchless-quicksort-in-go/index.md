@@ -49,7 +49,7 @@ licensed, with Kaser's copyright kept next to mine, and its sorting networks
 are generated straight from his C header.
 
 When I compiled it with bounds checks turned off (`-gcflags=-B`), sorting 50M
-random int64s or float64s got 8-12% faster on the Intel machine.[^oneoff]
+random `int64` or `float64` values got 8-12% faster on the Intel machine.[^oneoff]
 But, I did NOT use `unsafe`: it wasn't worth giving up memory safety for 10%.
 I did play with removing the provable bounds checks with safe idioms
 (fixed-size array chunks, masked indices). It bought nothing: the expensive
@@ -84,9 +84,9 @@ means blqsort takes half as long.
 
 | random data, speedup vs `slices.Sort` | Intel (amd64) | M1 Pro (arm64) |
 |---|---:|---:|
-| int64, 100 / 1,000 / 10,000 | 1.40x / 1.86x / 2.16x | 2.80x / 3.28x / 3.50x |
-| int64, 100K / 1M / 10M | 2.41x / 2.59x / 2.60x | 3.60x / 3.60x / 3.67x |
-| float64, 100K / 1M / 10M | 2.68x / 2.86x / 2.87x | 2.78x / 2.98x / 3.13x |
+| `int64`, 100 / 1,000 / 10,000 | 1.40x / 1.86x / 2.16x | 2.80x / 3.28x / 3.50x |
+| `int64`, 100K / 1M / 10M | 2.41x / 2.59x / 2.60x | 3.60x / 3.60x / 3.67x |
+| `float64`, 100K / 1M / 10M | 2.68x / 2.86x / 2.87x | 2.78x / 2.98x / 3.13x |
 
 The quick takeaway here is that blqsort is about 2.4-2.9x faster on Intel and
 2.8-3.7x faster on M1 from 100K elements up, and ahead at every tested size,
@@ -95,7 +95,7 @@ including 100 elements.
 The arm64 results were a surprise. On arm64, the C original switches to
 branchy code, because branchless was slower on Apple M1. So I expected the Go
 version to do worse there too. Instead, its lead over `slices.Sort` was
-larger on the M1 Pro. At 1M int64s,
+larger on the M1 Pro. At 1M `int64` values,
 blqsort is 3.6x faster than `slices.Sort` on the M1, compared to 2.6x on
 Intel. I haven't tried a branchy Go version yet, so I can't say whether
 Kaser's observation holds in Go.
@@ -112,7 +112,7 @@ I also compared blqsort with two other sorting libraries for Go:
   else here is single-threaded, I limited it to one goroutine, which is not
   what it was designed for.
 
-Here is how long each one takes to sort 1M int64s, in milliseconds (lower is
+Here is how long each one takes to sort 1M `int64` values, in milliseconds (lower is
 better):
 
 | input | | `slices.Sort` | blqsort | zermelo (radix) | sorty (1 goroutine) |
@@ -127,8 +127,8 @@ better):
 | | M1 Pro | 0.91 | **0.75** | 12.6 | 7.31 |
 {.grouped}
 
-On random int64s, zermelo ties blqsort on Intel and beats it on the M1, and
-on random float64s it beats blqsort on both machines. But on reversed input it
+On random `int64` values, zermelo ties blqsort on Intel and beats it on the M1, and
+on random `float64` values it beats blqsort on both machines. But on reversed input it
 takes 12.6-14.9 ms, where blqsort and `slices.Sort` take under a millisecond.
 
 So, if you only sort integers or floats, your data is random, and you can
@@ -186,7 +186,7 @@ generates `sortPersonByAgeDescLast(people)`, which sorts by `Age` descending
 (that's the leading `-`) and then by `Name.Last`. The generated file doesn't
 import blqsort. On 1M records with random keys, a generated sorter was about
 3.2x faster than `slices.SortFunc` with `cmp.Compare` for 8-byte records (an
-int32 key) and 2.1x faster for 64-byte records (an int64 key plus padding), on
+`int32` key) and 2.1x faster for 64-byte records (an `int64` key plus padding), on
 the Intel machine (4.4x and 1.7x on the M1). The
 [example package](https://github.com/dlm/blqsort/tree/main/cmd/blqsortgen/example)
 in the repo has the full setup.

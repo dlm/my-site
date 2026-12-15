@@ -69,6 +69,9 @@ hugo.toml                 # Site config with social links
 **Writing**:
 - Headings use Chicago title case: lowercase articles, coordinating
   conjunctions and prepositions ("The Branch Is Coming from Inside the House")
+- Code font for anything you'd type in code: identifiers, types (`int64`, so
+  "1M `int64` values", not "int64s"), operators, commands and file names.
+  Names of algorithms and libraries (blqsort, pdqsort, zermelo) stay plain
 
 **Styling**:
 - Code blocks: Dark brown background with orange left border accent

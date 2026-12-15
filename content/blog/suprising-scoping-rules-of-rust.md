@@ -4,7 +4,7 @@ date: 2025-12-30
 draft: true
 ---
 
-### Blog topic sketch - scope in rust
+### Blog Topic Sketch - Scope in Rust
 
 One thing that it
 doesn't touch on that, to me, seems interesting, is that the scope of a

@@ -41,7 +41,7 @@ defer func() { _ = tx.Rollback() }()
 
 But why is this okay? If rollback fails, isn't that a problem? Let's explore.
 
-## Errors from Rollback
+## Errors from Rollback
 
 Consider the two cases in which we are performing the rollback:
 
@@ -76,7 +76,7 @@ func doSomeDBThing(db *sql.DB) (retErr error) {
 Note though that since we expect the rollback to fail in the happy path, we
 only want to add the context of the error if we are already returning an error.
 
-## A few other notes
+## A Few Other Notes
 
 As I was thinking about this issue, I started to wonder about correctness. That
 is, what is the database state if the rollback fails? The good news is that go

@@ -8,14 +8,14 @@ draft: true
 of the blqsort series (the list is at the top of
 `branchless-quicksort-in-go`).
 
-## What I ported
+## What I Ported
 
 - Ported the Go standard library's own sort tests (value-based, since
   blqsort moves values instead of swapping by index): Bentley-McIlroy
   matrix, McIlroy's "antiquicksort" adversary, inconsistent comparators,
   plus fuzzing and the race detector.
 
-## What they found
+## What They Found
 
 - mine: the generated 2-element sorting network was empty (the C `sort2`
   macro is the primitive itself, not a network of `sort2` calls);
@@ -28,14 +28,14 @@ of the blqsort series (the list is at the top of
   elements ended in the heapsort fallback);
 - mine: a reversed-input shortcut that fired on an incomplete scan.
 
-## Upstream context
+## Upstream Context
 
 - A Lean 4 model of blqsort.h (by someone else) had just found a partition
   bug (chkas/blqsort#4); the commit I ported already contained the fix.
 - The McIlroy adversary stays bounded after the fixes (3.93 n lg n at
   1M-10M).
 
-## Takeaways (candidates)
+## Takeaways (Candidates)
 
 - The stdlib's tests were worth porting: they found three real issues in the
   C original.

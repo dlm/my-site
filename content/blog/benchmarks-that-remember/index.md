@@ -11,7 +11,7 @@ of the blqsort series (the list is at the top of
 `stdlib.txt`); `[^oneoff]` marks separate, earlier runs not in
 `run-benchmarks.sh` (same footnote as post 1).
 
-## Possible opening
+## Possible Opening
 
 - On random data blqsort is about 2.5-3.6x faster than `slices.Sort` (int64
   1M: 2.59x Intel, 3.60x M1 Pro). On Go's own sort benchmarks it's roughly
@@ -19,7 +19,7 @@ of the blqsort series (the list is at the top of
   both; full table in post 3). Which one is telling the truth? Post 3
   answers half (structure); this post answers the other half (repetition).
 
-## The suspicion
+## The Suspicion
 
 - The careful runs first said blqsort is about *even* with `slices.Sort` at
   1K random ints (0.95x Intel, 1.08x M1), with the gain appearing somewhere
@@ -27,7 +27,7 @@ of the blqsort series (the list is at the top of
   thousands of times, and branch predictors with long histories can learn
   it.
 
-## Same vs fresh
+## Same vs Fresh
 
 - `BenchmarkCrossover` sorts batches of ~1M elements in total, each sort on
   either a copy of one random input ("same") or a different random input
@@ -53,7 +53,7 @@ of the blqsort series (the list is at the top of
 - Odd stretch on Intel: at 3K-10K repetition helps blqsort *more* than
   `slices.Sort`, inflating the "same" column there.
 
-## Ruling out the threshold
+## Ruling Out the Threshold
 
 - Is blqsort's own switch at 1,025 elements (small path below, large
   partition above) part of the story? `BenchmarkThreshold` (fresh inputs,
@@ -63,7 +63,7 @@ of the blqsort series (the list is at the top of
   (Intel 1.73x at 500 -> 1.99x at 3,000; M1 3.22x -> 3.42x). The threshold
   is well placed and explains nothing.
 
-## It cuts both ways
+## It Cuts Both Ways
 
 - Second case, from the `slices.Sort` NaN work (go-nan-float-sort): on
   floats, `slices.Sort` checks for NaN in every comparison; the change
@@ -110,7 +110,7 @@ of the blqsort series (the list is at the top of
   hardware or the macOS scheduler loses it is open (no `taskset` on macOS
   to pin and check).
 
-## Watching it learn
+## Watching It Learn
 
 - Averages show memorization; a learning curve proves it. The direct
   evidence first: `perf stat` on `BenchmarkDistinct` at n=1K (zbornak,
@@ -143,7 +143,7 @@ of the blqsort series (the list is at the top of
   3.1-3.8 by pass 10 and ~3.2 by pass 200, the same in every run. That's
   why k=64 isn't fresh at 16.
 
-### Open questions (notes, not for the Go issue)
+### Open Questions (Notes, Not for the Go Issue)
 
 - Input B is always learned much more slowly than A (still 250-510 misses
   after 2,000 sorts, where A is at 0-8). Guess: the predictor's tables
@@ -157,7 +157,7 @@ of the blqsort series (the list is at the top of
   each sort's first few branches mispredict. At n=1K, A still reaches 0
   in some runs, so it isn't a hard floor there. Untested.
 
-## Other benchmarking lessons
+## Other Benchmarking Lessons
 
 - A hybrid CPU (performance + efficiency cores) gave up to 30% run-to-run
   noise until pinned to one core (`taskset`)[^oneoff].
@@ -165,7 +165,7 @@ of the blqsort series (the list is at the top of
   to about 3%); `run-benchmarks.sh` now records the power state and refuses
   to run on battery.
 
-## Takeaways (candidates)
+## Takeaways (Candidates)
 
 - Microbenchmarks of small sorts (including Go's own `sort` benchmarks)
   measure a memorized input, which flatters branchy code.

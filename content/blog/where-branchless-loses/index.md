@@ -10,13 +10,13 @@ of the blqsort series (the list is at the top of
 `../branchless-quicksort-in-go/data/`; `[^oneoff]` marks separate, earlier
 runs not in `run-benchmarks.sh` (same footnote as post 1).
 
-## The main idea
+## The Main Idea
 
 - Branchless code costs the same whatever the data. Branchy code costs what
   the branch predictor lets it, which depends on how predictable the data
   is. blqsort is a bet that comparisons are unpredictable.
 
-## The pattern matrix
+## The Pattern Matrix
 
 - On the stdlib's pattern matrix (450 structured inputs), blqsort was slower
   than `slices.Sort` in about a third of the cases on Intel (160/450), worst
@@ -38,7 +38,7 @@ runs not in `run-benchmarks.sh` (same footnote as post 1).
 | `i ^ 0xcccc` | Intel | 20.3 | 21.2 | 14.0 | **13.2** |
 | | M1 Pro | 24.3 | 17.2 | **12.4** | 18.0 |
 
-## Go's own sort benchmarks
+## Go's Own Sort Benchmarks
 
 - Go's own sort benchmarks use structured inputs (`i ^ 0x2cc`, `i % 8`) and
   small sizes, and there blqsort is roughly a wash (speedup vs
@@ -61,7 +61,7 @@ runs not in `run-benchmarks.sh` (same footnote as post 1).
   earlier commit with identical library code (only the experiments
   differed), 1.01x here.
 
-## Things that didn't help
+## Things That Didn't Help
 
 - Shuffling the input first (the textbook randomization answer): blqsort
   was never more than 1% slower than its own random-data speed[^oneoff], so there
@@ -85,7 +85,7 @@ runs not in `run-benchmarks.sh` (same footnote as post 1).
 - Open: a branchy blqsort in Go on M1 was never tried (DAV-100), so whether
   the C author's observation holds in Go is unknown.
 
-## Takeaways (candidates)
+## Takeaways (Candidates)
 
 - Branch prediction is the adaptivity that matters; a branchless sort gives
   it up on purpose, and wins exactly when there's nothing to predict.

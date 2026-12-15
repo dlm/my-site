@@ -14,7 +14,7 @@ well even without `unsafe`. Indeed, for large random inputs it is 2.4-3.7x
 faster than Go's `slices.Sort` and the lead is biggest on an Apple M1 Pro, the
 one place where Kaser's own C version gives up on branchless code.
 
-## Kaser's idea
+## Kaser's Idea
 
 Kaser's interesting idea is a quicksort whose partition loop, where nearly
 all of the work happens, never branches on the comparison with the pivot. He
@@ -37,7 +37,7 @@ network". I had not heard of sorting networks before studying Kaser's work,
 but basically, a sorting network sorts a fixed-size array by comparing and
 swapping the same pairs in the same order, whatever the data.
 
-## The port
+## The Port
 
 So, Kaser gets some impressive results in C, and I was curious whether Go's
 safety checks (like bounds checking) or the way it compiles generics would
@@ -56,7 +56,7 @@ I did play with removing the provable bounds checks with safe idioms
 checks are on the data-dependent write indices, and I couldn't get the
 compiler to eliminate those.
 
-## How fast
+## How Fast
 
 To understand the performance of blqsort v0.1.1, I compared it with Go's
 built-in `slices.Sort` on random data. I used two systems:
@@ -100,7 +100,7 @@ blqsort is 3.6x faster than `slices.Sort` on the M1, compared to 2.6x on
 Intel. I haven't tried a branchy Go version yet, so I can't say whether
 Kaser's observation holds in Go.
 
-## How it compares to other Go sorting libraries
+## How It Compares to Other Go Sorting Libraries
 
 I also compared blqsort with two other sorting libraries for Go:
 
@@ -135,9 +135,9 @@ So, if you only sort integers or floats, your data is random, and you can
 spare a buffer, zermelo is worth a look, especially on Apple silicon.
 Otherwise, blqsort is the fastest general option I found for random data.
 But, if your data has a lot of structure, `slices.Sort`
-is the safer default (see "When not to use it" below).
+is the safer default (see "When Not to Use It" below).
 
-## Using it
+## Using It
 
 So, it is easy to give it a try. Just run:
 
@@ -191,7 +191,7 @@ the Intel machine (4.4x and 1.7x on the M1). The
 [example package](https://github.com/dlm/blqsort/tree/main/cmd/blqsortgen/example)
 in the repo has the full setup.
 
-## When not to use it
+## When Not to Use It
 
 So, blqsort is not a silver bullet. If your data has a regular structure
 (periodic, interleaved or partly sorted), `slices.Sort` can win, sometimes by a
@@ -206,7 +206,7 @@ example, take 100,000 values made of two interleaved ascending runs, reversed
 dig into why in an upcoming post). blqsort does hand inputs that are made of a few long runs to
 `slices.Sort`, but it doesn't catch every structured input.
 
-## Is it correct?
+## Is It Correct?
 
 I wanted to make sure it was actually correct, so I spent some time on
 testing. blqsort is tested against `slices.Sort` on many
@@ -215,7 +215,7 @@ tests, checked the sorting networks exhaustively, and ran fuzzing and the race
 detector. It turned out to be worth it: the tests found three problems that
 were inherited from the C original. That's a story for an upcoming post.
 
-## Wrapping up
+## Wrapping Up
 
 So, perhaps unsurprisingly, Kaser's idea carries over to Go.
 In the rest of the series, I dig into the parts that did surprise me:

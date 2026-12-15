@@ -66,6 +66,10 @@ hugo.toml                 # Site config with social links
 - Minimal design - no summaries or "read more" links, just title and date
 - Hugo's Chroma for syntax highlighting in code blocks
 
+**Writing**:
+- Headings use Chicago title case: lowercase articles, coordinating
+  conjunctions and prepositions ("The Branch Is Coming from Inside the House")
+
 **Styling**:
 - Code blocks: Dark brown background with orange left border accent
 - Inline code: Subtle translucent dark brown background

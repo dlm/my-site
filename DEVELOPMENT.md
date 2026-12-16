@@ -72,6 +72,10 @@ hugo.toml                 # Site config with social links
 - Code font for anything you'd type in code: identifiers, types (`int64`, so
   "1M `int64` values", not "int64s"), operators, commands and file names.
   Names of algorithms and libraries (blqsort, pdqsort, zermelo) stay plain
+- Posts in a series set `series: ["<slug>"]` in their front matter and link to
+  `/series/<slug>/` in the intro. That page (`layouts/series/term.html`, title
+  and blurb in `content/series/<slug>/_index.md`) lists the published posts,
+  oldest first, so no post has to keep a list of the others
 
 **Styling**:
 - Code blocks: Dark brown background with orange left border accent

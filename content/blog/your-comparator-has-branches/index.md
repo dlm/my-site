@@ -1,7 +1,7 @@
 ---
 title: "Your Comparator Has Branches"
 date: 2026-12-16
-draft: true
+draft: false
 series: ["branchless-quicksort-in-go"]
 ---
 
@@ -224,9 +224,9 @@ profile.[^oneoff]
 If the call costs 1.2-1.6 ns per comparison and the comparison itself is a
 handful of instructions, the obvious next step is to get rid of the call.
 Generics alone don't do that here: blqsort's generic code calls the `func`
-value through a pointer, and PGO needs a profile to rescue it. So blqsort comes with a code
-generator, `cmd/blqsortgen`, that writes a sorter specialized for one type
-and its keys, with the comparison inlined.
+value through a pointer, and PGO needs a profile to rescue it. So blqsort
+comes with a code generator, `cmd/blqsortgen`, that writes a sorter
+specialized for one type and its keys, with the comparison inlined.
 
 On the 8-byte records, the generated sorter was 3.2x faster than
 `slices.SortFunc` on Intel (29 ms vs 92 ms) and 4.4x faster on the M1 (24 ms
@@ -248,9 +248,10 @@ a.id < b.id || a.id == b.id && a.value < b.value
 
 but `||` and `&&` short-circuit, and the Go compiler emitted branches for
 this expression. My first version of the generator produced exactly that
-expression, and the generated blqsort lost to a specialized pdqsort on two keys: 96 ms vs 68 ms on Intel and
-99 ms vs 82 ms on the M1. (For this benchmark I generated about 16 records per
-`id`, so the second key actually matters.)
+expression, and the generated blqsort lost to a specialized pdqsort on two
+keys: 96 ms vs 68 ms on Intel and 99 ms vs 82 ms on the M1. (For this
+benchmark I generated about 16 records per `id`, so the second key actually
+matters.)
 
 The fix is to do the logic on 0/1 integers, with `|` and `&`, which don't
 short-circuit:
@@ -280,7 +281,7 @@ times for 1M records, in milliseconds (lower is better):
 | | M1 Pro | 133 | 70 | **25** |
 | 32 bytes | Intel | 182 | **69** | 74 |
 | | M1 Pro | 197 | **75** | 82 |
-| 64 bytes | Intel | 214 | **76** | 103 |
+| 64 bytes | Intel | 213 | **76** | 103 |
 | | M1 Pro | 239 | **79** | 140 |
 {.grouped}
 

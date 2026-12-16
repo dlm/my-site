@@ -174,7 +174,8 @@ NaNs first, like `slices.Sort`, and `SortByKey` orders elements whose key is
 NaN first. Second, when you sort by your own comparison, I suggest `SortByKey`
 (or `SortLess`) instead of `SortFunc`, which mirrors `slices.SortFunc`. A
 comparator built from `cmp.Compare` branches on the data, which brings back
-the mispredictions blqsort avoids (more on that in an upcoming post).
+the mispredictions blqsort avoids (more on that in
+[Your Comparator Has Branches](/blog/your-comparator-has-branches/)).
 
 Third, for structs, you can use `cmd/blqsortgen` to generate a sorter for
 your own type and keys. After adding it to your module with `go get -tool
@@ -223,7 +224,8 @@ So, perhaps unsurprisingly, Kaser's idea carries over to Go. In the rest of the
 [series](/series/branchless-quicksort-in-go/), I dig into the parts that did
 surprise me:
 
-1. why your comparator has branches, and what that did to the API,
+1. [why your comparator has branches](/blog/your-comparator-has-branches/),
+   and what that did to the API,
 2. where branchless loses,
 3. benchmarks that remember their inputs, and
 4. how porting Go's sort tests found bugs in the C original.
